@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion - CommerceHub</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+  
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+    
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-blue-600 to-purple-600 p-8 text-center">
+      <div class="w-20 h-20 bg-white rounded-full mx-auto mb-4 flex items-center justify-center">
+        <i class="fas fa-store text-4xl text-blue-600"></i>
+      </div>
+      <h1 class="text-3xl font-bold text-white mb-2">CommerceHub</h1>
+      <p class="text-blue-100">Système de Gestion Commercial</p>
+    </div>
+    
+    <!-- Form -->
+    <div class="p-8">
+      <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Connexion</h2>
+      
+      <form id="loginForm" class="space-y-6">
+        
+        <!-- Identifiant -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">
+            <i class="fas fa-user mr-2 text-gray-400"></i>Identifiant
+          </label>
+          <input 
+            type="text" 
+            id="identifiant" 
+            required
+            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+            placeholder="Votre identifiant"
+          >
+        </div>
+        
+        <!-- Mot de passe -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">
+            <i class="fas fa-lock mr-2 text-gray-400"></i>Mot de passe
+          </label>
+          <input 
+            type="password" 
+            id="motdepasse" 
+            required
+            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+            placeholder="Votre mot de passe"
+          >
+        </div>
+        
+        <!-- Se souvenir -->
+        <div class="flex items-center justify-between">
+          <label class="flex items-center">
+            <input type="checkbox" id="remember" class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+            <span class="ml-2 text-sm text-gray-600">Se souvenir de moi</span>
+          </label>
+          <a href="#" class="text-sm text-blue-600 hover:text-blue-700">Mot de passe oublié?</a>
+        </div>
+        
+        <!-- Bouton -->
+        <button 
+          type="submit" 
+          class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700 transition duration-200 transform hover:scale-105 shadow-lg"
+        >
+          <i class="fas fa-sign-in-alt mr-2"></i>Se connecter
+        </button>
+        
+      </form>
+      
+      <!-- Info Mock avec Comptes Disponibles -->
+      <div class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+        <div class="flex items-center justify-between mb-2">
+          <p class="text-sm font-semibold text-blue-800">
+            <i class="fas fa-info-circle mr-1"></i>Comptes de Test
+          </p>
+          <button 
+            onclick="toggleAccountsList()" 
+            class="text-xs text-blue-600 hover:text-blue-700 font-medium"
+            id="toggleBtn"
+          >
+            Afficher <i class="fas fa-chevron-down ml-1"></i>
+          </button>
+        </div>
+        
+        <div id="accountsList" class="hidden mt-3 space-y-2 max-h-64 overflow-y-auto">
+          <!-- Chargé dynamiquement -->
+        </div>
+      </div>
+      
+    </div>
+    
+    <!-- Footer -->
+    <div class="bg-gray-50 px-8 py-4 text-center border-t border-gray-200">
+      <p class="text-xs text-gray-500">© 2025 CommerceHub. Tous droits réservés.</p>
+    </div>
+    
+  </div>
+  
+  <!-- Scripts -->
+  <script src="/frontcommerce/common/js/api.js"></script>
+  <script src="/frontcommerce/common/js/auth.js"></script>
+  <script src="/frontcommerce/common/js/utils.js"></script>
+  
+  <script>
+    // Charger et afficher les comptes disponibles
+    function loadAvailableAccounts() {
+      const accounts = getAvailableAccounts();
+      const container = document.getElementById('accountsList');
+      
+      container.innerHTML = accounts.map(account => {
+        const roleColors = {
+          'SUPER_ADMIN': 'bg-red-100 text-red-800',
+          'GERANT': 'bg-purple-100 text-purple-800',
+          'CAISSIER': 'bg-blue-100 text-blue-800',
+          'CLIENT': 'bg-green-100 text-green-800',
+          'RH': 'bg-yellow-100 text-yellow-800',
+          'COMPTABLE': 'bg-orange-100 text-orange-800',
+          'GESTIONNAIRE_STOCK': 'bg-teal-100 text-teal-800',
+          'COLLABORATEUR': 'bg-indigo-100 text-indigo-800'
+        };
+        
+        const roleLabels = {
+          'SUPER_ADMIN': 'Super Admin',
+          'GERANT': 'Gérant',
+          'CAISSIER': 'Caissier',
+          'CLIENT': 'Client',
+          'RH': 'RH',
+          'COMPTABLE': 'Comptable',
+          'GESTIONNAIRE_STOCK': 'Stock',
+          'COLLABORATEUR': 'Livreur'
+        };
+        
+        return `
+          <div class="bg-white p-3 rounded-lg border border-gray-200 hover:border-blue-300 transition cursor-pointer" 
+               onclick="fillLoginForm('${account.identifiant}', '${account.password}')">
+            <div class="flex items-center justify-between">
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="font-mono text-sm font-semibold text-gray-800">${account.identifiant}</span>
+                  <span class="px-2 py-0.5 rounded text-xs font-medium ${roleColors[account.role]}">
+                    ${roleLabels[account.role]}
+                  </span>
+                </div>
+                <p class="text-xs text-gray-600">${account.nom}</p>
+                <p class="text-xs text-gray-500 font-mono mt-1">🔑 ${account.password}</p>
+              </div>
+              <i class="fas fa-arrow-right text-blue-600"></i>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    // Remplir le formulaire avec un compte
+    function fillLoginForm(identifiant, password) {
+      document.getElementById('identifiant').value = identifiant;
+      document.getElementById('motdepasse').value = password;
+      
+      // Animer les champs
+      document.getElementById('identifiant').classList.add('ring-2', 'ring-blue-500');
+      document.getElementById('motdepasse').classList.add('ring-2', 'ring-blue-500');
+      
+      setTimeout(() => {
+        document.getElementById('identifiant').classList.remove('ring-2', 'ring-blue-500');
+        document.getElementById('motdepasse').classList.remove('ring-2', 'ring-blue-500');
+      }, 1000);
+    }
+    
+    // Toggle la liste des comptes
+    function toggleAccountsList() {
+      const list = document.getElementById('accountsList');
+      const btn = document.getElementById('toggleBtn');
+      
+      if (list.classList.contains('hidden')) {
+        list.classList.remove('hidden');
+        btn.innerHTML = 'Masquer <i class="fas fa-chevron-up ml-1"></i>';
+      } else {
+        list.classList.add('hidden');
+        btn.innerHTML = 'Afficher <i class="fas fa-chevron-down ml-1"></i>';
+      }
+    }
+    
+    // Gestion du formulaire de connexion
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const identifiant = document.getElementById('identifiant').value;
+      const motdepasse = document.getElementById('motdepasse').value;
+      
+      // Supprimer les anciennes erreurs
+      const oldError = document.querySelector('.error-message');
+      if (oldError) oldError.remove();
+      
+      try {
+        // Afficher un loader sur le bouton
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Connexion...';
+        submitBtn.disabled = true;
+        
+        // Mock login avec validation
+        const result = await mockLogin(identifiant, motdepasse);
+        
+        // Afficher un message de succès
+        const successDiv = document.createElement('div');
+        successDiv.className = 'mt-4 p-3 bg-green-50 border border-green-200 rounded-lg text-green-800 text-sm';
+        successDiv.innerHTML = `<i class="fas fa-check-circle mr-2"></i>Connexion réussie! Redirection vers ${result.user.role}...`;
+        
+        const form = document.getElementById('loginForm');
+        form.appendChild(successDiv);
+        
+        // Redirection après un court délai
+        setTimeout(() => {
+          redirectToDashboard();
+        }, 1000);
+        
+      } catch (error) {
+        console.error('Erreur de connexion:', error);
+        
+        // Afficher l'erreur
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'error-message mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-800 text-sm animate-shake';
+        errorDiv.innerHTML = '<i class="fas fa-exclamation-circle mr-2"></i>' + error.message;
+        
+        const form = document.getElementById('loginForm');
+        form.appendChild(errorDiv);
+        
+        // Supprimer l'erreur après 5 secondes
+        setTimeout(() => errorDiv.remove(), 5000);
+        
+        // Restaurer le bouton
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+      }
+    });
+    
+    // Vérifier si déjà connecté
+    if (isAuthenticated()) {
+      redirectToDashboard();
+    }
+    
+    // Charger les comptes au démarrage
+    loadAvailableAccounts();
+  </script>
+  
+</body>
+</html>
